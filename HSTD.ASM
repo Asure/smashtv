@@ -1673,11 +1673,24 @@ REPLACE_LOOP:
 *        as different memory mapping).
 *
 RC_BYTE:
+	.IF	WUNIT
+	;Wolf Unit: CMOS directly mapped, no page-banking needed
+	MOVB	*A7,A0
+	ANDI	BYTE_MASK,A0
+	RETS
+	.ENDIF
+	;Y/T-Unit path (original):
 	MOVB    *A7,A0
         ANDI    BYTE_MASK,A0
         RETS
 
 WC_BYTE:
+	.IF	WUNIT
+	;Wolf Unit: CMOS directly mapped, write directly, no SECCHIP banking
+	MOVB	A0,*A7
+	RETS
+	.ENDIF
+	;Y/T-Unit path (original):
 	.IF	YUNIT
 	MOVE	A1,-*SP,L
 	MOVI	0200H,A1        ;UNLOCK THE CMOS

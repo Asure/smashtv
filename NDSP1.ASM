@@ -74,6 +74,7 @@ QSIZE	.SET	NOBJ*BQCELL		;SIZE OF QUEUES
 	.BSS	DISPLAYON,16		;DO DISPLAY PROCESSING WHEN != 0
 	.BSS	SKIPDMA,16		;SKIP DMA RESTART IF != 0
 	.BSS	QDMAFLG,16		;SPECIAL DMAQ BEING UPDATED=1
+	.BSS	dpageflip,16		;WOLF UNIT: 0=DIRQ page flip disabled (pin display to page0)
 ***************OVERLOAD
 ****>	.BSS	OVTOP,16		;TOP SCREEN OVERLOAD
 ****>	.BSS	OVBOT,16		;BOTTOM SCREEN OVERLOAD
@@ -645,7 +646,18 @@ QDMA1:
 	MOVE	@DMAQCUR,A13,L
 	CMPI	DMAQ,A13
 	JRLS	QDMAX			;Q OVERLOAD, CAN IT
-	MMTM	A13,A1,A2,A3,A4,A5
+	.IF	WUNIT
+	;Wolf Unit: 6-register DMA queue entry
+	;A0=scale control word (01000100H), A5 needs RL 16 to flip ctrl:offset word order
+	MMTM	SP,A0			;save A0
+	MOVI	01000100H,A0		;scale register (1.0 horiz, 1.0 vert)
+	RL	16,A5			;flip ctrl:offset to offset:ctrl for MMTM order
+	MMTM	A13,A0,A1,A2,A3,A4,A5	;push 6 regs to queue
+	RL	16,A5			;restore A5 to ctrl:offset
+	MMFM	SP,A0			;restore A0
+	.ELSE
+	MMTM	A13,A1,A2,A3,A4,A5	;Y-Unit: 5-register queue entry
+	.ENDIF
 	MOVE	A13,@DMAQCUR,L
 	CLR	A13
 	MOVE	A13,@QDMAFLG,W

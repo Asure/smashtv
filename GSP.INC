@@ -188,4 +188,18 @@ INC1	.set	B11
 INC2	.set 	B12
 PATTRN	.set	B13
 
-
+*
+* WOLF UNIT DISPLAY INITIALISATION CONSTANTS
+* Used in DIGSRT (display start / DIAG init) to pin display to page0
+* and restore horizontal blanking before enabling the display interrupt.
+*
+		.IF	WUNIT
+; DPYSTRT value that pins display to page 0 (Wolf Unit VRAM page0 base)
+DPYSTRT_PAGE0	.EQU	0FFFCH		;DPYSTRT locked to page0 (MOVI -4)
+; HEBLNK restore value - horizontal blanking register initial value
+HEBLNKINIT	.EQU	065H		;HEBLNK restore value after diag draw
+; dpageflip RAM variable - controls DIRQ page-flip behaviour (0 = pinned)
+; Declared as BSS in MAIN.ASM / NDSP1 - referenced here for cross-file visibility
+; Note: do CLR A0 / MOVE A0,@dpageflip to disable page flip before diag draw
+		.ENDIF
+
